@@ -1,0 +1,62 @@
+name: CI
+
+# The codes job also runs daily: a new error code in yomi-server or in
+# yomi-connect-sdk-go (TVCodes) changes nothing here, but the SDK then needs
+# `npm run gen-codes` and a new release (and the apps a translation).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sdk:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+
+  codes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: sdk
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: yomiwatch/yomi-server
+          path: yomi-server
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: yomiwatch/yomi-connect-sdk-go
+          path: yomi-connect-sdk-go
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Error codes match yomi-server and yomi-connect-sdk-go
+        working-directory: sdk
+        env:
+          YOMI_SERVER_DIR: ../yomi-server
+          YOMI_CONNECT_SDK_DIR: ../yomi-connect-sdk-go
+        run: |
+          node scripts/gen-codes.mjs
+          if ! git diff --exit-code -- src/i18n/codes.generated.ts; then
+            echo "::error::src/i18n/codes.generated.ts is out of date: run 'npm run gen-codes' against yomi-server and yomi-connect-sdk-go main, commit it, and add translations for new codes in the apps"
+            exit 1
+          fi

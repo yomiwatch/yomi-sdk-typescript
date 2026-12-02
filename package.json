@@ -1,0 +1,36 @@
+{
+  "name": "@yomiwatch/sdk",
+  "version": "0.1.0",
+  "description": "TypeScript SDK for Yomi: the server API client, pairing (local and via Yomi Connect), playback and i18n, shared by the Yomi TV app and the web app of yomi-server.",
+  "license": "MPL-2.0",
+  "repository": "github:yomiwatch/yomi-sdk-typescript",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "files": [
+    "src",
+    "!src/**/*.test.ts"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "gen-codes": "node scripts/gen-codes.mjs"
+  },
+  "peerDependencies": {
+    "hls.js": "^1.7.4",
+    "solid-js": "^1.9.20"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "hls.js": "1.7.4",
+    "jsdom": "26.1.0",
+    "solid-js": "1.9.20",
+    "typescript": "5.8.3",
+    "vite": "6.4.6",
+    "vitest": "3.2.7"
+  }
+}

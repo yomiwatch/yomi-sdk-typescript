@@ -10,7 +10,6 @@ import { storage, type KeyValueStore } from "../storage";
 import { createRecovery, LONG_STALL_MS, type Recovery, type Stage } from "./recovery";
 import { rememberBandwidth, rememberedBandwidth } from "./throughput";
 import { seekPlan, titleTime } from "./timeline";
-import { chooseTracks, rememberedTracks } from "./tracks";
 
 export interface MediaEngine {
   /** startAt: stream seconds to start at (the session's first keyframe can lie before the asked time). */
@@ -59,18 +58,18 @@ export interface PlaybackDeps {
   /** One-shot timer; returns a cancel function. */
   setTimer: (fn: () => void, ms: number) => () => void;
   profileId: number;
-  /** Where remembered tracks and bandwidth live; defaults to the shared storage. */
+  /** Where the remembered bandwidth lives; defaults to the shared storage. */
   store?: KeyValueStore;
 }
 
 export interface Playback {
   /** Reactive (a Solid signal). */
   state(): PlaybackState;
-  /** Loads the item, picks the remembered tracks and starts playing at `startSeconds`. */
+  /** Loads the item and starts playing at `startSeconds`; the server picks the tracks. */
   start(itemId: number, startSeconds: number): Promise<void>;
   seekTo(titleSeconds: number): Promise<void>;
   togglePause(): void;
-  /** Restarts with these tracks; null subtitle = off. Remembering them is the caller's job. */
+  /** Restarts with these tracks; null subtitle = off (sent as -1). Saving the choice (api.trackChoice) is the caller's job. */
   changeTracks(audioIndex: number | null, subtitleIndex: number | null): Promise<void>;
   /** Title seconds. */
   position(): number;
@@ -114,9 +113,11 @@ export function createPlayback(deps: PlaybackDeps): Playback {
   let itemId = 0;
   let detail: Detail | null = null;
   let recovery: Recovery | null = null;
-  let audioIndex: number | null = null;
-  let subtitleIndex: number | null = null;
-  let subtitlesOff = false;
+  // undefined = not chosen: the field is left out and the server decides.
+  // After a play answer these hold the decision, so a restart keeps the tracks
+  // (subtitle -1 = none, also across seeks and recoveries).
+  let audioIndex: number | null | undefined;
+  let subtitleIndex: number | undefined;
   let session: PlayResponse | null = null;
   // A session was opened since start(): only then is there a position worth saving.
   let opened = false;
@@ -206,7 +207,9 @@ export function createPlayback(deps: PlaybackDeps): Playback {
   async function open(my: number, startSeconds: number) {
     let res: PlayResponse | undefined;
     const kbps = Math.round(engine.bandwidth() ?? rememberedBandwidth(store, deps.now()) ?? NaN);
-    const req: PlayRequest = { itemId, startSeconds, audioIndex, subtitleIndex };
+    const req: PlayRequest = { itemId, startSeconds };
+    if (audioIndex !== undefined) req.audioIndex = audioIndex;
+    if (subtitleIndex !== undefined) req.subtitleIndex = subtitleIndex;
     if (Number.isFinite(kbps)) req.bandwidthKbps = kbps;
     for (let retried = false; !res; retried = true) {
       try {
@@ -228,6 +231,8 @@ export function createPlayback(deps: PlaybackDeps): Playback {
     if (res.durationS > 0) durationS = res.durationS;
     sessionGone = false;
     setDecision(res.decision);
+    audioIndex = res.decision.audioIndex >= 0 ? res.decision.audioIndex : null;
+    subtitleIndex = res.decision.subtitleIndex >= 0 ? res.decision.subtitleIndex : -1;
     settling = true;
     subtitlePending = true;
     attached = true;
@@ -273,7 +278,7 @@ export function createPlayback(deps: PlaybackDeps): Playback {
   function applySubtitle() {
     const d = decision();
     const sub =
-      !subtitlesOff && session && d?.subtitle === "vtt"
+      (subtitleIndex ?? 0) >= 0 && session && d?.subtitle === "vtt"
         ? session.subtitles.find((s) => s.index === d.subtitleIndex)
         : undefined;
     if (sub) engine.setSubtitle(api.absolute(sub.url), sessionStart - engine.mediaStart());
@@ -376,9 +381,8 @@ export function createPlayback(deps: PlaybackDeps): Playback {
       detail = d;
       durationS = d.durationS ?? 0;
       target = clamp(target);
-      const remembered = rememberedTracks(deps.profileId, store);
-      ({ audioIndex, subtitleIndex } = chooseTracks(d, remembered));
-      subtitlesOff = remembered.subtitleLang === "off";
+      audioIndex = undefined;
+      subtitleIndex = undefined;
       recovery = makeRecovery(report);
       await open(my, target);
     },
@@ -431,8 +435,7 @@ export function createPlayback(deps: PlaybackDeps): Playback {
     async changeTracks(a, s) {
       if (!canControl()) return;
       audioIndex = a;
-      subtitleIndex = s;
-      subtitlesOff = s === null;
+      subtitleIndex = s ?? -1;
       await restart(position(), { kind: "loading" });
     },
 

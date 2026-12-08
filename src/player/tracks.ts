@@ -26,6 +26,7 @@ function subtitleRank(s: SubtitleTrack): number {
  * non-forced over forced (an image track only when the language has no text
  * track). No match → null, so the server decides.
  */
+/** @deprecated The server picks tracks now (profile defaults, per-title choice); the session no longer uses this. */
 export function chooseTracks(detail: Detail, remembered: RememberedTracks): TrackChoice {
   let audioIndex: number | null = null;
   if (remembered.audioLang) {
@@ -48,6 +49,7 @@ export function chooseTracks(detail: Detail, remembered: RememberedTracks): Trac
 
 const key = (profileId: number) => `tracks.${profileId}`; // stored as yomi.tracks.<id>
 
+/** @deprecated The server picks tracks now (profile defaults, per-title choice); the session no longer uses this. */
 export function rememberTracks(
   profileId: number,
   choice: RememberedTracks,
@@ -59,6 +61,7 @@ export function rememberTracks(
   store.set(key(profileId), JSON.stringify(value));
 }
 
+/** @deprecated The server picks tracks now (profile defaults, per-title choice); the session no longer uses this. */
 export function rememberedTracks(profileId: number, store: KeyValueStore = storage): RememberedTracks {
   const raw = store.get(key(profileId));
   if (!raw) return {};

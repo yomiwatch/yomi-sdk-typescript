@@ -73,6 +73,8 @@ export interface Detail extends Item {
   ratingLabel?: string;
   audio?: AudioTrack[];
   subtitles?: SubtitleTrack[];
+  /** The tracks the server would pick now; absent on an older server. */
+  tracks?: { audioIndex: number; subtitleIndex: number | null; source: "title" | "profile" };
   seasons?: Item[];
   episodes?: Item[];
   nextEpisode?: Item;
@@ -136,10 +138,10 @@ export interface Capabilities {
 export interface PlayRequest {
   itemId: number;
   startSeconds: number;
-  /** null = automatic */
-  audioIndex: number | null;
-  /** null = no subtitles / automatic, as the server decides */
-  subtitleIndex: number | null;
+  /** Absent = the server picks (title choice, then profile default); null = the file's default track; else that track. */
+  audioIndex?: number | null;
+  /** Absent = the server picks; -1 = no subtitles; null = none, as v0.1.0; else that track. */
+  subtitleIndex?: number | null;
   /** The viewer's measured download throughput in kbit/s; omitted when unknown. */
   bandwidthKbps?: number;
 }

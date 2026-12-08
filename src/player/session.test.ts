@@ -243,10 +243,13 @@ describe("session: start and position", () => {
     expect(pb.position()).toBe(600);
   });
 
-  it("plays with the remembered tracks", async () => {
+  it("leaves both track fields out of the first request, even with remembered tracks", async () => {
     const store = memStore({ "tracks.7": JSON.stringify({ audioLang: "nld", subtitleLang: "eng" }) });
     const { api } = await started([], 0, { store });
-    expect(api.play).toHaveBeenCalledWith({ itemId: 42, startSeconds: 0, audioIndex: 2, subtitleIndex: 4 });
+    const req = api.play.mock.calls[0][0];
+    expect(req).toEqual({ itemId: 42, startSeconds: 0 });
+    expect("audioIndex" in req).toBe(false);
+    expect("subtitleIndex" in req).toBe(false);
   });
 });
 
@@ -493,12 +496,11 @@ describe("session: playback safety net", () => {
     expect(pb.state()).toEqual({ kind: "retrying", attempt: 2 });
   });
 
-  it("restarts with the same track indexes", async () => {
-    const store = memStore({ "tracks.7": JSON.stringify({ audioLang: "nld" }) });
-    const { engine, api } = await started([], 600, { store });
+  it("restarts with the tracks the server decided", async () => {
+    const { engine, api } = await started([{ decision: { ...decision, audioIndex: 2, subtitleIndex: -1 } }], 600);
     engine.emit("fatal", { kind: "media" });
     await flush();
-    expect(api.play).toHaveBeenLastCalledWith({ itemId: 42, startSeconds: 600, audioIndex: 2, subtitleIndex: null });
+    expect(api.play).toHaveBeenLastCalledWith({ itemId: 42, startSeconds: 600, audioIndex: 2, subtitleIndex: -1 });
   });
 
   it("gives up with cannot_play after the fourth start", async () => {
@@ -773,9 +775,8 @@ describe("session: seeking and tracks", () => {
     expect(pb.position()).toBe(650);
   });
 
-  it("restarts the session for a seek beyond the made part", async () => {
-    const store = memStore({ "tracks.7": JSON.stringify({ audioLang: "nld", subtitleLang: "eng" }) });
-    const { pb, engine, api } = await started([], 600, { store });
+  it("restarts the session for a seek beyond the made part, keeping the decided tracks", async () => {
+    const { pb, engine, api } = await started([{ decision: { ...decision, audioIndex: 2, subtitle: "vtt", subtitleIndex: 4 } }], 600);
     await pb.seekTo(700);
     expect(api.log).toEqual(["play 600", "stop s1", "play 700"]);
     expect(api.play).toHaveBeenLastCalledWith({ itemId: 42, startSeconds: 700, audioIndex: 2, subtitleIndex: 4 });
@@ -818,22 +819,23 @@ describe("session: seeking and tracks", () => {
     expect(engine.setSubtitle).toHaveBeenLastCalledWith("http://srv/subtitles/9/4.vtt", 596);
   });
 
-  it("shows no subtitle when remembered off, even if the server sends one", async () => {
-    const store = memStore({ "tracks.7": JSON.stringify({ subtitleLang: "off" }) });
+  it("keeps subtitles off across seek restarts after the viewer turned them off", async () => {
     const vtt: Decision = { ...decision, subtitle: "vtt", subtitleIndex: 4 };
-    const { engine, api } = await started(
-      [{ decision: vtt, subtitles: [{ index: 4, language: "eng", url: "/subtitles/9/4.vtt" }] }],
-      600,
-      { store },
-    );
-    expect(api.play).toHaveBeenCalledWith(expect.objectContaining({ subtitleIndex: null }));
-    expect(engine.setSubtitle).not.toHaveBeenCalledWith(expect.any(String), expect.anything());
+    const subs = [{ index: 4, language: "eng", url: "/subtitles/9/4.vtt" }];
+    const { pb, engine, api } = await started([{ decision: vtt, subtitles: subs }, {}, {}]);
+    await pb.changeTracks(1, null);
+    expect(api.play).toHaveBeenLastCalledWith(expect.objectContaining({ audioIndex: 1, subtitleIndex: -1 }));
+    engine.emit("playing");
+    await pb.seekTo(3000);
+    expect(api.play).toHaveBeenLastCalledWith(expect.objectContaining({ startSeconds: 3000, subtitleIndex: -1 }));
+    engine.emit("playing");
+    expect(engine.setSubtitle).toHaveBeenLastCalledWith(null, 0);
   });
 
   it("turns subtitles off when changing to no subtitle", async () => {
     const vtt: Decision = { ...decision, subtitle: "vtt", subtitleIndex: 4 };
     const subs = [{ index: 4, language: "eng", url: "/subtitles/9/4.vtt" }];
-    const { pb, engine } = await started([{ decision: vtt, subtitles: subs }, { decision: vtt, subtitles: subs }]);
+    const { pb, engine } = await started([{ decision: vtt, subtitles: subs }, {}]);
     expect(engine.setSubtitle).toHaveBeenLastCalledWith("http://srv/subtitles/9/4.vtt", 600);
     await pb.changeTracks(null, null);
     engine.emit("playing");

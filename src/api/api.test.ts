@@ -205,6 +205,20 @@ describe("tv api", () => {
     expect(header(calls[2], "Authorization")).toBe("Bearer SES");
   });
 
+  it("saves and clears the per-title track choice", async () => {
+    const api = createTvApi(BASE, tokens);
+    respond = async () => new Response(null, { status: 204 });
+    await expect(api.trackChoice(7, { audioLanguage: "nl", subtitleLanguage: "" })).resolves.toBeUndefined();
+    await expect(api.clearTrackChoice(7)).resolves.toBeUndefined();
+    expect(calls[0].url).toBe(`${BASE}/api/v1/items/7/track-choice`);
+    expect(calls[0].init.method).toBe("PUT");
+    expect(JSON.parse(calls[0].init.body as string)).toEqual({ audioLanguage: "nl", subtitleLanguage: "" });
+    expect(header(calls[0], "Authorization")).toBe("Bearer SES");
+    expect(calls[1].url).toBe(`${BASE}/api/v1/items/7/track-choice`);
+    expect(calls[1].init.method).toBe("DELETE");
+    expect(header(calls[1], "Authorization")).toBe("Bearer SES");
+  });
+
   it("play sends null for automatic audio", async () => {
     const api = createTvApi(BASE, tokens);
     await api.play({ itemId: 7, startSeconds: 0, audioIndex: null, subtitleIndex: null });

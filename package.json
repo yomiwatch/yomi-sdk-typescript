@@ -1,6 +1,6 @@
 {
   "name": "@yomiwatch/sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "TypeScript SDK for Yomi: the server API client, pairing (local and via Yomi Connect), playback and i18n, shared by the Yomi TV app and the web app of yomi-server.",
   "license": "MPL-2.0",
   "repository": "github:yomiwatch/yomi-sdk-typescript",

@@ -71,6 +71,14 @@ export function createTvApi(baseUrl: string, tokens: TokenSource, client?: strin
       request<void>(base, `/api/v1/favorites/${id}`, { method: "PUT", token: asSession() }),
     removeFavorite: (id: number) =>
       request<void>(base, `/api/v1/favorites/${id}`, { method: "DELETE", token: asSession() }),
+    trackChoice: (itemId: number, choice: { audioLanguage: string; subtitleLanguage: string }) =>
+      request<void>(base, `/api/v1/items/${itemId}/track-choice`, {
+        method: "PUT",
+        body: choice,
+        token: asSession(),
+      }),
+    clearTrackChoice: (itemId: number) =>
+      request<void>(base, `/api/v1/items/${itemId}/track-choice`, { method: "DELETE", token: asSession() }),
     putProgress: (itemId: number, positionS: number, durationS: number, sessionId?: string) =>
       request<void>(base, `/api/v1/progress/${itemId}`, {
         method: "PUT",

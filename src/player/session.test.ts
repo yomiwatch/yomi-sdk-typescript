@@ -786,6 +786,12 @@ describe("session: seeking and tracks", () => {
     expect(pb.state()).toEqual({ kind: "playing" });
   });
 
+  it("restarts with audioIndex null when the decision has no audio index", async () => {
+    const { pb, api } = await started([{ decision: { ...decision, audioIndex: -1 } }], 600);
+    await pb.seekTo(700);
+    expect(api.play).toHaveBeenLastCalledWith(expect.objectContaining({ startSeconds: 700, audioIndex: null }));
+  });
+
   it("clamps a seek to the title", async () => {
     const { pb, api } = await started([], 600);
     await pb.seekTo(-50);

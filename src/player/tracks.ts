@@ -25,8 +25,9 @@ function subtitleRank(s: SubtitleTrack): number {
  * audio prefers the default track; subtitles prefer text over image and
  * non-forced over forced (an image track only when the language has no text
  * track). No match → null, so the server decides.
+ *
+ * @deprecated The server picks tracks now (profile defaults, per-title choice); the session no longer uses this.
  */
-/** @deprecated The server picks tracks now (profile defaults, per-title choice); the session no longer uses this. */
 export function chooseTracks(detail: Detail, remembered: RememberedTracks): TrackChoice {
   let audioIndex: number | null = null;
   if (remembered.audioLang) {

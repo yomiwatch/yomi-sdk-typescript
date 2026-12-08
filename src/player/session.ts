@@ -57,6 +57,7 @@ export interface PlaybackDeps {
   now: () => number;
   /** One-shot timer; returns a cancel function. */
   setTimer: (fn: () => void, ms: number) => () => void;
+  /** @deprecated No longer used: the server knows the profile and picks the tracks. */
   profileId: number;
   /** Where the remembered bandwidth lives; defaults to the shared storage. */
   store?: KeyValueStore;
@@ -278,7 +279,7 @@ export function createPlayback(deps: PlaybackDeps): Playback {
   function applySubtitle() {
     const d = decision();
     const sub =
-      (subtitleIndex ?? 0) >= 0 && session && d?.subtitle === "vtt"
+      session && d?.subtitle === "vtt"
         ? session.subtitles.find((s) => s.index === d.subtitleIndex)
         : undefined;
     if (sub) engine.setSubtitle(api.absolute(sub.url), sessionStart - engine.mediaStart());

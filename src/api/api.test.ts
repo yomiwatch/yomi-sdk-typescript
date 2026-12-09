@@ -219,6 +219,18 @@ describe("tv api", () => {
     expect(header(calls[1], "Authorization")).toBe("Bearer SES");
   });
 
+  it("marks an item watched and not watched", async () => {
+    const api = createTvApi(BASE, tokens);
+    respond = async () => new Response(null, { status: 204 });
+    await expect(api.setWatched(7, true)).resolves.toBeUndefined();
+    await expect(api.setWatched(7, false)).resolves.toBeUndefined();
+    expect(calls[0].url).toBe(`${BASE}/api/v1/watched/7`);
+    expect(calls[0].init.method).toBe("PUT");
+    expect(JSON.parse(calls[0].init.body as string)).toEqual({ watched: true });
+    expect(header(calls[0], "Authorization")).toBe("Bearer SES");
+    expect(JSON.parse(calls[1].init.body as string)).toEqual({ watched: false });
+  });
+
   it("play sends null for automatic audio", async () => {
     const api = createTvApi(BASE, tokens);
     await api.play({ itemId: 7, startSeconds: 0, audioIndex: null, subtitleIndex: null });

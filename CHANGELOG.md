@@ -6,6 +6,12 @@ empty [Unreleased].
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-09
+
+### New Features
+
+- **Mark as watched.** `createTvApi` gains `setWatched(itemId, watched)`, which marks a movie, episode, season or whole series watched or not for the profile.
+
 ## [0.2.0] - 2026-12-08
 
 ### New Features

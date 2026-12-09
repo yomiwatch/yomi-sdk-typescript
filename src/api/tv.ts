@@ -1,6 +1,7 @@
 import { joinUrl, request } from "./http";
 import type {
   Capabilities,
+  Collection,
   Detail,
   Home,
   Item,
@@ -66,6 +67,9 @@ export function createTvApi(baseUrl: string, tokens: TokenSource, client?: strin
         token: asSession(),
         signal,
       }),
+    /** A collection and its movies the profile can see; 404 item_not_found when it has none. */
+    collection: (id: number, signal?: AbortSignal) =>
+      request<Collection>(base, `/api/v1/collections/${id}`, { token: asSession(), signal }),
     favorites: () => request<{ items: Item[] }>(base, "/api/v1/favorites", { token: asSession() }),
     addFavorite: (id: number) =>
       request<void>(base, `/api/v1/favorites/${id}`, { method: "PUT", token: asSession() }),

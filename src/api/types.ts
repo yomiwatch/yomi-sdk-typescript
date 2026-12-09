@@ -96,6 +96,32 @@ export interface ListResult {
 export interface Home {
   continueWatching: Item[];
   recentlyAdded: Item[];
+  /** Series with an episode added after the profile watched the series' last one. Absent from an older server. */
+  newEpisodes?: Item[];
+  /** Collections with movies the profile can see. Absent from an older server. */
+  collections?: CollectionCard[];
+  /** The profile's favorites. Absent from an older server. */
+  favorites?: Item[];
+  /** Titles the profile has not started. Absent from an older server. */
+  discover?: Item[];
+}
+
+/** A collection (TMDB "belongs to collection") on the home screen. Image paths are "" when there is none. */
+export interface CollectionCard {
+  id: number;
+  name: string;
+  images: { poster: string; backdrop: string };
+  /** The number of its movies the profile can see. */
+  count: number;
+}
+
+/** GET /collections/{id}: the collection and its movies the profile can see, by release year then title. */
+export interface Collection {
+  id: number;
+  name: string;
+  overview: string;
+  images: { poster: string; backdrop: string };
+  items: Item[];
 }
 
 export interface Profile {
@@ -103,6 +129,8 @@ export interface Profile {
   name: string;
   color: string;
   hasPin: boolean;
+  /** Episodes the profile has not started show no still or description. Absent from an older server. */
+  hideSpoilers?: boolean;
 }
 
 export interface ServerInfo {

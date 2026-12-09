@@ -219,6 +219,15 @@ describe("tv api", () => {
     expect(header(calls[1], "Authorization")).toBe("Bearer SES");
   });
 
+  it("loads a collection with the session token", async () => {
+    const api = createTvApi(BASE, tokens);
+    const body = { id: 4, name: "Dune", overview: "", images: { poster: "/p", backdrop: "" }, items: [] };
+    respond = async () => new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+    await expect(api.collection(4)).resolves.toEqual(body);
+    expect(calls[0].url).toBe(`${BASE}/api/v1/collections/4`);
+    expect(header(calls[0], "Authorization")).toBe("Bearer SES");
+  });
+
   it("marks an item watched and not watched", async () => {
     const api = createTvApi(BASE, tokens);
     respond = async () => new Response(null, { status: 204 });

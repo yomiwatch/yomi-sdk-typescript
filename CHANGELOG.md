@@ -6,6 +6,13 @@ empty [Unreleased].
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-09
+
+### New Features
+
+- **Home rows and collections.** `Home` gains the optional rows `newEpisodes`, `collections` (`CollectionCard[]`), `favorites` and `discover`, and `createTvApi` gains `collection(id, signal?)`, which returns a `Collection` with the movies the profile can see.
+- **`Profile.hideSpoilers`.** The profile's "hide spoilers" setting, as the server sends it; absent from an older server.
+
 ## [0.3.0] - 2026-12-09
 
 ### New Features

@@ -71,6 +71,9 @@ export function createTvApi(baseUrl: string, tokens: TokenSource, client?: strin
       request<void>(base, `/api/v1/favorites/${id}`, { method: "PUT", token: asSession() }),
     removeFavorite: (id: number) =>
       request<void>(base, `/api/v1/favorites/${id}`, { method: "DELETE", token: asSession() }),
+    /** Marks a movie, episode, season or whole series watched (or not) for the profile. */
+    setWatched: (itemId: number, watched: boolean) =>
+      request<void>(base, `/api/v1/watched/${itemId}`, { method: "PUT", body: { watched }, token: asSession() }),
     trackChoice: (itemId: number, choice: { audioLanguage: string; subtitleLanguage: string }) =>
       request<void>(base, `/api/v1/items/${itemId}/track-choice`, {
         method: "PUT",

@@ -1,0 +1,49 @@
+# Changelog
+
+What changed in each release of yomi-sdk-typescript, for developers who use it. New entries go
+under [Unreleased]; when you tag a release, rename [Unreleased] to [X.Y.Z] - date and start a new
+empty [Unreleased].
+
+## [Unreleased]
+
+## [0.2.0] - 2026-12-08
+
+### New Features
+
+- **Per-title track choice.** `createTvApi` gains `trackChoice(itemId, { audioLanguage,
+  subtitleLanguage })` and `clearTrackChoice(itemId)`, which save and clear the audio and subtitle
+  choice for one title on the server.
+- **`Detail.tracks`.** The tracks the server would pick now (`audioIndex`, `subtitleIndex`,
+  `source: "title" | "profile"`); absent on an older server.
+
+### Changes & Improvements
+
+- **Breaking: the server picks the tracks.** `createPlayback().start()` no longer applies the
+  tracks remembered on the device; it leaves `audioIndex` and `subtitleIndex` out and the server
+  picks them (per-title choice, then profile default). Save a user's choice with
+  `api.trackChoice` instead of `rememberTracks`.
+- **`PlayRequest.audioIndex` and `subtitleIndex` are optional.** Absent = the server picks;
+  `subtitleIndex: -1` = no subtitles; `null` keeps its v0.1.0 meaning.
+- **`changeTracks` turns subtitles off with -1.** A `null` subtitle is sent as `-1`, and the
+  chosen tracks are kept across seeks and recoveries.
+- **Deprecated: device-side track memory.** `chooseTracks`, `rememberTracks`,
+  `rememberedTracks` and `PlaybackDeps.profileId` are no longer used by the session and will be
+  removed.
+
+## [0.1.0] - 2026-12-02
+
+First release, moved out of the Yomi TV app under MPL-2.0. Shipped as TypeScript source
+(`@yomiwatch/sdk`), with `solid-js` and `hls.js` as peer dependencies.
+
+### New Features
+
+- **API client (`api/`).** Requests and errors for the Yomi server API, items, images, and
+  choosing the server address.
+- **Pairing (`pairing/`).** Pairing with a server on the home network, or with a code via Yomi
+  Connect.
+- **Player (`player/`).** Playback with hls.js: sessions, tracks, the timeline, recovery after
+  errors and throughput measurement.
+- **i18n (`i18n/`).** Translations and the error codes of the server and Connect, generated
+  into `codes.generated.ts`.
+- **Helpers.** Device playback capabilities (`caps/`), the server API level check
+  (`compat.ts`), QR codes (`qr.ts`) and local storage (`storage.ts`).

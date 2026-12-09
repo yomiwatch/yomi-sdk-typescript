@@ -13,6 +13,7 @@
   which API (function, type, field) it touches.` Bug fixes start with "Fixed".
 - **Breaking:** in bold at the start of the entry for an incompatible API or behaviour change,
   saying what a caller must change. Deprecations say what to use instead.
+- **One line per entry**, not hard-wrapped: a GitHub release description shows line breaks.
 - **Update, don't stack:** a later change to something still under `[Unreleased]` edits that
   entry; a fix of something new in this release is not a separate bug fix.
 - **Tagging a release:** rename `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD` and add a new empty

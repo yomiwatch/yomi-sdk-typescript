@@ -6,6 +6,10 @@ empty [Unreleased].
 
 ## [Unreleased]
 
+### Changes & Improvements
+
+- **New error code `invalid_track_index`.** `codes` in `i18n/codes.generated.ts` gains the server's `invalid_track_index` (400 when `audioIndex` or `subtitleIndex` is not a whole number or null); apps add an `errors.invalid_track_index` translation.
+
 ## [0.5.0] - 2026-12-10
 
 ### New Features

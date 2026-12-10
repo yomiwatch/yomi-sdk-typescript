@@ -5,9 +5,30 @@ import { NetworkError } from "./errors";
 export const LAN_TIMEOUT_MS = 3000;
 const LAST_TIMEOUT_MS = 15000;
 
-/** [lanUrl, serverUrl] deduped. Without lanUrl, a host <id>.yomi.direct with an explicit port derives https://lan.<id>.yomi.direct:<port>. */
+/**
+ * `url` when it is a server address the device token may be sent to: https (http only with `allowHttp`, for a
+ * development server), no user name or password, no query or fragment. Otherwise null. Apply it to every
+ * address the app did not get from the user's own validated input: what Connect and the server report.
+ */
+export function secureServerUrl(url: string | null | undefined, allowHttp = false): string | null {
+  if (!url) return null;
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== "https:" && !(allowHttp && u.protocol === "http:")) return null;
+  if (u.username || u.password || u.search || u.hash || /[?#]/.test(url)) return null;
+  return url;
+}
+
+/**
+ * [lanUrl, serverUrl] deduped. Without lanUrl, a host <id>.yomi.direct with an explicit port derives
+ * https://lan.<id>.yomi.direct:<port>. A lanUrl that is not https is left out.
+ */
 export function serverCandidates(serverUrl: string, lanUrl?: string | null): string[] {
-  const lan = lanUrl || deriveLan(serverUrl);
+  const lan = secureServerUrl(lanUrl) || deriveLan(serverUrl);
   return lan && lan !== serverUrl ? [lan, serverUrl] : [serverUrl];
 }
 
@@ -44,9 +65,12 @@ export async function pickBase<T>(
  * The server URL to store once the server reported `reported` (and `reportedLan`). A stored public URL
  * (on another port than the stored or derived LAN URL) is kept when the report is only the TV-port
  * fallback: the same host on the reported LAN URL's port. The server reports that while internet access
- * is off or Connect refused it; a TV outside the home would be stranded on it.
+ * is off or Connect refused it; a TV outside the home would be stranded on it. A reported URL that is not
+ * https (see secureServerUrl) is never adopted, and a reported LAN URL that is not https counts as none.
  */
 export function nextServerUrl(stored: string, storedLan: string | null, reported: string, reportedLan: string | null): string {
+  if (!secureServerUrl(reported)) return stored;
+  reportedLan = secureServerUrl(reportedLan);
   const s = parse(stored);
   const r = parse(reported);
   const rl = reportedLan ? parse(reportedLan) : null;

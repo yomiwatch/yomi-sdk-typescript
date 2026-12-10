@@ -19,7 +19,7 @@ const flush = async () => {
   for (let i = 0; i < 10; i++) await Promise.resolve();
 };
 
-function setup() {
+function setup(opts: { allowHttp?: boolean } = {}) {
   let t = 1_000_000;
   const connect = {
     startPairing: vi.fn(async (_h: string) => ({ code: "K7P4QX", pollToken: "p1", expiresAt: new Date(t + 600_000).toISOString() })),
@@ -32,6 +32,7 @@ function setup() {
     makeTvApi,
     deviceName: "Living room",
     newSecret: testSecret,
+    ...opts,
     now: () => t,
     setTimer: (fn, ms) => {
       const id = setTimeout(fn, ms);
@@ -71,16 +72,49 @@ describe("connectFlow", () => {
 
   it("exchanges the code on a serverURL and ends paired", async () => {
     const { flow, connect, tv, makeTvApi } = setup();
-    connect.pollPairing.mockResolvedValueOnce({ serverURL: "http://192.168.1.5:8080" });
+    connect.pollPairing.mockResolvedValueOnce({ serverURL: "https://media.example" });
     flow.start();
     await vi.advanceTimersByTimeAsync(2000);
-    expect(makeTvApi).toHaveBeenCalledWith("http://192.168.1.5:8080");
+    expect(makeTvApi).toHaveBeenCalledWith("https://media.example");
     expect(tv.exchange).toHaveBeenCalledWith("K7P4QX", "Living room", expect.stringMatching(B64URL43), 15000);
     expect(connect.startPairing).toHaveBeenCalledWith(expect.stringMatching(B64URL43));
     expect(hashOf(tv.exchange.mock.calls[0][2])).toBe(connect.startPairing.mock.calls[0][0]);
-    expect(flow.state()).toEqual({ kind: "paired", serverUrl: "http://192.168.1.5:8080", deviceToken: "dev-1" });
+    expect(flow.state()).toEqual({ kind: "paired", serverUrl: "https://media.example", deviceToken: "dev-1" });
     await vi.advanceTimersByTimeAsync(10_000);
     expect(connect.pollPairing).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses a serverURL that is not https: no exchange, https_required", async () => {
+    const { flow, connect, tv, makeTvApi } = setup();
+    connect.pollPairing.mockResolvedValueOnce({ serverURL: "http://192.168.1.5:8080" });
+    flow.start();
+    await vi.advanceTimersByTimeAsync(2000);
+    await flush();
+    expect(makeTvApi).not.toHaveBeenCalled();
+    expect(tv.exchange).not.toHaveBeenCalled();
+    expect(flow.state()).toEqual({ kind: "error", code: "https_required" });
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(connect.pollPairing).toHaveBeenCalledTimes(1);
+  });
+
+  it("accepts an http serverURL with allowHttp (development)", async () => {
+    const { flow, connect, makeTvApi } = setup({ allowHttp: true });
+    connect.pollPairing.mockResolvedValueOnce({ serverURL: "http://192.168.1.5:8080" });
+    flow.start();
+    await vi.advanceTimersByTimeAsync(2000);
+    await flush();
+    expect(makeTvApi).toHaveBeenCalledWith("http://192.168.1.5:8080");
+    expect(flow.state()).toEqual({ kind: "paired", serverUrl: "http://192.168.1.5:8080", deviceToken: "dev-1" });
+  });
+
+  it("skips a lanURL that is not https and exchanges on the serverURL", async () => {
+    const { flow, connect, makeTvApi } = setup();
+    connect.pollPairing.mockResolvedValueOnce({ serverURL: "https://abc.yomi.direct:9443", lanURL: "http://192.168.1.5:8098" });
+    flow.start();
+    await vi.advanceTimersByTimeAsync(2000);
+    await flush();
+    expect(makeTvApi.mock.calls.map((c) => c[0])).toEqual(["https://abc.yomi.direct:9443"]);
+    expect(flow.state()).toEqual({ kind: "paired", serverUrl: "https://abc.yomi.direct:9443", deviceToken: "dev-1" });
   });
 
   it("gets a new code when the old one has expired", async () => {
@@ -286,7 +320,7 @@ describe("connectFlow", () => {
     flow.start();
     await vi.advanceTimersByTimeAsync(2000);
     flow.stop();
-    d.resolve({ serverURL: "http://nas" });
+    d.resolve({ serverURL: "https://nas.example" });
     await vi.advanceTimersByTimeAsync(10_000);
     expect(tv.exchange).not.toHaveBeenCalled();
     expect(flow.state().kind).toBe("waiting");
@@ -301,7 +335,7 @@ describe("connectFlow", () => {
     await vi.advanceTimersByTimeAsync(2000);
     flow.newCode();
     await flush();
-    d.resolve({ serverURL: "http://nas" });
+    d.resolve({ serverURL: "https://nas.example" });
     await flush();
     expect(tv.exchange).not.toHaveBeenCalled();
     expect(flow.state().kind).toBe("waiting");
@@ -310,7 +344,7 @@ describe("connectFlow", () => {
   it("stop while the exchange is pending keeps the state and makes no further calls", async () => {
     const { flow, connect, tv } = setup();
     const d = deferred<{ deviceToken: string }>();
-    connect.pollPairing.mockResolvedValueOnce({ serverURL: "http://nas" });
+    connect.pollPairing.mockResolvedValueOnce({ serverURL: "https://nas.example" });
     tv.exchange.mockReturnValueOnce(d.promise);
     flow.start();
     await vi.advanceTimersByTimeAsync(2000);
@@ -326,7 +360,7 @@ describe("connectFlow", () => {
   it("newCode while the exchange is pending drops the old token", async () => {
     const { flow, connect, tv } = setup();
     const d = deferred<{ deviceToken: string }>();
-    connect.pollPairing.mockResolvedValueOnce({ serverURL: "http://nas" });
+    connect.pollPairing.mockResolvedValueOnce({ serverURL: "https://nas.example" });
     tv.exchange.mockReturnValueOnce(d.promise);
     flow.start();
     await vi.advanceTimersByTimeAsync(2000);

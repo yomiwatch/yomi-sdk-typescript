@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { ApiError, NetworkError } from "./errors";
-import { LAN_TIMEOUT_MS, nextServerUrl, pickBase, serverCandidates } from "./pickBase";
+import { LAN_TIMEOUT_MS, nextServerUrl, pickBase, secureServerUrl, serverCandidates } from "./pickBase";
 
 const PUBLIC = "https://abc.yomi.direct:8098";
 const LAN = "https://lan.abc.yomi.direct:8098";
@@ -59,6 +59,39 @@ describe("serverCandidates", () => {
   it("does not repeat a LAN URL equal to the public one", () => {
     expect(serverCandidates(PUBLIC, PUBLIC)).toEqual([PUBLIC]);
   });
+  it("leaves out a stored LAN URL that is not https", () => {
+    expect(serverCandidates("https://media.example", "http://192.168.1.5:8098")).toEqual(["https://media.example"]);
+    expect(serverCandidates(PUBLIC, "http://192.168.1.5:8098")).toEqual([LAN, PUBLIC]);
+  });
+});
+
+describe("secureServerUrl", () => {
+  it("keeps an https address as it is", () => {
+    expect(secureServerUrl(PUBLIC)).toBe(PUBLIC);
+    expect(secureServerUrl("https://media.example")).toBe("https://media.example");
+    expect(secureServerUrl("https://media.example/yomi")).toBe("https://media.example/yomi");
+  });
+  it("refuses plain http unless allowed", () => {
+    expect(secureServerUrl("http://192.168.1.5:8080")).toBeNull();
+    expect(secureServerUrl("http://192.168.1.5:8080", true)).toBe("http://192.168.1.5:8080");
+  });
+  it("refuses other schemes, credentials, a query or fragment, and no address", () => {
+    for (const u of [
+      "ftp://media.example",
+      "javascript:alert(1)",
+      "file:///etc/passwd",
+      "https://user:pw@media.example",
+      "https://media.example?x=1",
+      "https://media.example?",
+      "https://media.example#a",
+      "not a url",
+      "",
+      null,
+      undefined,
+    ]) {
+      expect(secureServerUrl(u, true)).toBeNull();
+    }
+  });
 });
 
 describe("nextServerUrl", () => {
@@ -79,5 +112,12 @@ describe("nextServerUrl", () => {
     expect(nextServerUrl(EXT, LAN, "https://media.example", "")).toBe("https://media.example");
     expect(nextServerUrl(EXT, LAN, "https://xyz.yomi.direct:8098", "https://lan.xyz.yomi.direct:8098")).toBe("https://xyz.yomi.direct:8098");
     expect(nextServerUrl(EXT, LAN, PUBLIC, "")).toBe(PUBLIC);
+  });
+  it("never adopts a reported URL that is not https", () => {
+    expect(nextServerUrl(EXT, LAN, "http://abc.yomi.direct:9443", LAN)).toBe(EXT);
+    expect(nextServerUrl(EXT, LAN, "javascript:alert(1)", LAN)).toBe(EXT);
+  });
+  it("treats a reported LAN URL that is not https as none", () => {
+    expect(nextServerUrl(EXT, LAN, PUBLIC, "http://lan.abc.yomi.direct:8098")).toBe(PUBLIC);
   });
 });

@@ -6,6 +6,12 @@ empty [Unreleased].
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-10
+
+### Security
+
+- **Server addresses only over https.** New `secureServerUrl(url, allowHttp?)` in `api/pickBase` returns an address only when it is https, without user name, password, query or fragment. `createConnectFlow` checks the `serverURL` and `lanURL` it gets from Connect: a `serverURL` that is not https ends in the error `https_required` without an exchange, a `lanURL` that is not https is skipped (the new `allowHttp` dep allows http for a development setup). `nextServerUrl` never adopts a reported URL that is not https, and `serverCandidates` leaves out such a LAN URL. Before, the pairing secret and the device token could be sent over plain http when Connect or the server reported an http address.
+
 ## [0.8.0] - 2026-12-10
 
 ### New Features

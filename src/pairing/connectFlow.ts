@@ -1,7 +1,7 @@
 // Pairing with Yomi Connect: ask for a code, poll until a server claims it, then exchange the code
 // with that server for a device token. No DOM and no Solid: the screen reads `state()` through `onState`.
 import { ApiError, NetworkError } from "../api/errors";
-import { pickBase } from "../api/pickBase";
+import { pickBase, secureServerUrl } from "../api/pickBase";
 import type { ConnectApi } from "../api/connect";
 import type { TvApi } from "../api/tv";
 import { newPairingSecret, type PairingSecret } from "./secret";
@@ -26,6 +26,8 @@ export interface ConnectFlowDeps {
   onState?: (s: ConnectState) => void;
   /** Makes the per-code pairing secret; defaults to `newPairingSecret`. */
   newSecret?: () => Promise<PairingSecret>;
+  /** Accept a plain-http serverURL (a development Connect and server only); default false. */
+  allowHttp?: boolean;
 }
 
 export interface ConnectFlow {
@@ -98,7 +100,13 @@ export function createConnectFlow(deps: ConnectFlowDeps): ConnectFlow {
       const r = await deps.connect.pollPairing(token);
       if (my !== run) return;
       failures = 0;
-      if (r.serverURL) return void exchange(my, r.serverURL, r.lanURL || undefined, code, secret);
+      if (r.serverURL) {
+        // The secret and the device token only ever travel over https: a server address that is not, ends
+        // the pairing; a LAN address that is not, is skipped.
+        const serverUrl = secureServerUrl(r.serverURL, deps.allowHttp);
+        if (!serverUrl) return set({ kind: "error", code: "https_required" });
+        return void exchange(my, serverUrl, secureServerUrl(r.lanURL, deps.allowHttp) ?? undefined, code, secret);
+      }
       again(POLL_MS);
     } catch (e) {
       if (my !== run) return;

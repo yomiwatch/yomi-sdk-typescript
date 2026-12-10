@@ -79,7 +79,8 @@ export function sha256(data: Uint8Array): Uint8Array {
   return out;
 }
 
-async function digest(data: Uint8Array): Promise<Uint8Array> {
+/** `data` on a plain ArrayBuffer: `subtle.digest` takes no view on a SharedArrayBuffer. */
+async function digest(data: Uint8Array<ArrayBuffer>): Promise<Uint8Array> {
   const subtle = globalThis.crypto?.subtle;
   if (subtle) {
     try {

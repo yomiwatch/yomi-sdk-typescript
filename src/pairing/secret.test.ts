@@ -41,7 +41,7 @@ describe("pairing secret", () => {
 
   it("hashes without crypto.subtle (plain http)", async () => {
     const real = globalThis.crypto;
-    vi.stubGlobal("crypto", { getRandomValues: (a: Uint8Array) => real.getRandomValues(a) });
+    vi.stubGlobal("crypto", { getRandomValues: (a: Uint8Array<ArrayBuffer>) => real.getRandomValues(a) });
     expect(globalThis.crypto.subtle).toBeUndefined();
     expect(await hashSecret("abc")).toBe(nodeHash("abc"));
     const { secret, secretHash } = await newPairingSecret();

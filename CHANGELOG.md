@@ -6,6 +6,12 @@ empty [Unreleased].
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-10
+
+### Bug Fixes
+
+- **Typechecks with TypeScript 7.** `pairing/secret` passed a `Uint8Array<ArrayBufferLike>` to `crypto.subtle.digest`, which TypeScript 7's DOM types refuse; an app on TypeScript 7 failed its typecheck in the SDK's source.
+
 ## [0.7.0] - 2026-12-10
 
 ### New Features

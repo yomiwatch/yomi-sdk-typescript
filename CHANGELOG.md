@@ -6,6 +6,12 @@ empty [Unreleased].
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-10
+
+### New Features
+
+- **Larger poster version.** `ImageWidth` gains `500`: servers from this release on keep a 500 wide WebP of every poster next to the 248 one, for sharp posters on high-density screens (e.g. in a `srcset`).
+
 ## [0.7.1] - 2026-12-10
 
 ### Bug Fixes

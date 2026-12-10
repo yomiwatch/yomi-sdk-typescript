@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backdropPath, displayTitle, minutesLeft, resumeAt } from "./items";
+import { backdropPath, displayTitle, hidesSpoilers, minutesLeft, resumeAt, spoilerHidden } from "./items";
 import type { Item } from "./types";
 
 const item = (over: Partial<Item>): Item => ({
@@ -27,5 +27,21 @@ describe("items", () => {
   });
   it("backdropPath falls back to the still for an episode", () => {
     expect(backdropPath(item({ kind: "episode", images: { poster: "", backdrop: "", logo: "", still: "s" } }))).toBe("s");
+  });
+  it("hidesSpoilers follows the profile, off when absent", () => {
+    const p = { id: 1, name: "A", color: "amber", hasPin: false };
+    expect(hidesSpoilers({ ...p, hideSpoilers: true })).toBe(true);
+    expect(hidesSpoilers({ ...p, hideSpoilers: false })).toBe(false);
+    expect(hidesSpoilers(p)).toBe(false);
+    expect(hidesSpoilers(null)).toBe(false);
+  });
+  it("spoilerHidden: only episodes not watched and not started, with the setting on", () => {
+    const ep = (progress?: Item["progress"]) => item({ kind: "episode", progress });
+    expect(spoilerHidden(ep(), true)).toBe(true);
+    expect(spoilerHidden(ep({ positionS: 0, durationS: 100, watched: false }), true)).toBe(true);
+    expect(spoilerHidden(ep({ positionS: 10, durationS: 100, watched: false }), true)).toBe(false);
+    expect(spoilerHidden(ep({ positionS: 0, durationS: 100, watched: true }), true)).toBe(false);
+    expect(spoilerHidden(ep(), false)).toBe(false);
+    expect(spoilerHidden(item({}), true)).toBe(false);
   });
 });

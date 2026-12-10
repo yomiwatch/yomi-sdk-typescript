@@ -6,6 +6,10 @@ empty [Unreleased].
 
 ## [Unreleased]
 
+### New Features
+
+- **Spoiler rule.** `api/items` gains `hidesSpoilers(profile)` and `spoilerHidden(item, hide)`: with "hide spoilers" on, an episode not watched and not started is a spoiler (its still and description stay hidden); never a movie, series or season. Replaces the copies in the TV and web apps.
+
 ## [0.6.0] - 2026-12-10
 
 ### New Features

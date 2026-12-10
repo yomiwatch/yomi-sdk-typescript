@@ -1,4 +1,4 @@
-import type { Item, Progress } from "./types";
+import type { Item, Profile, Progress } from "./types";
 
 /** Whole minutes left, rounded up; never negative. */
 export function minutesLeft(p: Progress): number {
@@ -18,4 +18,19 @@ export function backdropPath(item: Item): string {
 /** Playable position: a saved, unfinished position, else 0. */
 export function resumeAt(p: Progress | undefined): number {
   return p && !p.watched && p.positionS > 0 ? p.positionS : 0;
+}
+
+/** The profile's "hide spoilers" setting; absent (an older server) means off. */
+export function hidesSpoilers(p: Profile | null | undefined): boolean {
+  return p?.hideSpoilers === true;
+}
+
+/**
+ * With "hide spoilers" on: an episode not watched and not started is a spoiler, so its still and
+ * description stay hidden. Never a movie, series or season.
+ */
+export function spoilerHidden(item: Item, hide: boolean): boolean {
+  if (!hide || item.kind !== "episode") return false;
+  const p = item.progress;
+  return !p || (!p.watched && p.positionS <= 0);
 }

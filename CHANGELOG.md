@@ -6,6 +6,12 @@ empty [Unreleased].
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-10
+
+### New Features
+
+- **Genres on screensaver titles.** `Item` gains the optional `genres`, the names of a movie's or series' genres in the server's metadata language (e.g. `["Animatie", "Familie"]`); the server sends it on `screensaver()` items, absent when a title has none or the server is older.
+
 ### Changes & Improvements
 
 - **New error code `invalid_track_index`.** `codes` in `i18n/codes.generated.ts` gains the server's `invalid_track_index` (400 when `audioIndex` or `subtitleIndex` is not a whole number or null); apps add an `errors.invalid_track_index` translation.

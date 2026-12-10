@@ -31,6 +31,8 @@ export interface Item {
   images: Images;
   progress?: Progress;
   favorite: boolean;
+  /** The names of a movie's or series' TMDB genres in the server's metadata language; only on `screensaver()` items, absent when it has none or the server is older. */
+  genres?: string[];
   seasonCount?: number;
   episodeCount?: number;
   watchedCount?: number;

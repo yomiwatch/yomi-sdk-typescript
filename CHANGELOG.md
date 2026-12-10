@@ -6,6 +6,12 @@ empty [Unreleased].
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-10
+
+### New Features
+
+- **Screensaver titles.** `createTvApi` gains `screensaver(signal?)`, up to 20 movies and series for a screensaver (mostly not started, new ones first), in a new random order per call; an older server answers 404.
+
 ## [0.4.0] - 2026-12-09
 
 ### New Features

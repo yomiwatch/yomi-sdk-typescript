@@ -228,6 +228,15 @@ describe("tv api", () => {
     expect(header(calls[0], "Authorization")).toBe("Bearer SES");
   });
 
+  it("loads the screensaver titles with the session token", async () => {
+    const api = createTvApi(BASE, tokens);
+    const body = { items: [] };
+    respond = async () => new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+    await expect(api.screensaver()).resolves.toEqual(body);
+    expect(calls[0].url).toBe(`${BASE}/api/v1/screensaver`);
+    expect(header(calls[0], "Authorization")).toBe("Bearer SES");
+  });
+
   it("marks an item watched and not watched", async () => {
     const api = createTvApi(BASE, tokens);
     respond = async () => new Response(null, { status: 204 });

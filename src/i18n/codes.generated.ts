@@ -29,6 +29,7 @@ export const codes = [
   "not_favoritable",
   "image_not_found",
   "invalid_start_position",
+  "invalid_track_index",
   "age_restricted",
   "file_unreadable",
   "transcoder_busy",

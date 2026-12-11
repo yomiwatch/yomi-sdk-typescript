@@ -6,6 +6,8 @@ empty [Unreleased].
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-11
+
 ### New Features
 
 - **Segments.** `Detail.segments` (intro, recap, credits, preview of the played file) and the player helpers `skippable`, `nextCard` and `createAutoSkip`.

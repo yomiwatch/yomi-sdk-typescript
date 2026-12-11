@@ -65,10 +65,22 @@ export interface VideoInfo {
   hdr?: string;
 }
 
+export type SegmentKind = "intro" | "recap" | "credits" | "preview";
+
+/** GET /items/{id}: of the played file. endS null = to the end. auto: certain, the player may act by itself. */
+export interface Segment {
+  kind: SegmentKind;
+  startS: number;
+  endS: number | null;
+  auto: boolean;
+}
+
 export interface Detail extends Item {
   durationS?: number;
   /** Of the played file; for a series of the next episode's file. Absent on an older server or without a usable file. */
   video?: VideoInfo;
+  /** Of the played file (movie, episode). Absent on an older server or without a usable file. */
+  segments?: Segment[];
   /** The effective age rating of the movie or series; absent when unknown. */
   rating?: number;
   /** The rating's label in the server's rating country ("12", "PG-13"). */

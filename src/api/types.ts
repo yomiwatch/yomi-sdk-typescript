@@ -138,6 +138,12 @@ export interface Collection {
   items: Item[];
 }
 
+/** GET /items/{id}/related: the movie's collection (absent when none or nothing else visible) and movies like it. */
+export interface Related {
+  collection?: { id: number; name: string; items: Item[] };
+  similar: Item[];
+}
+
 export interface Profile {
   id: number;
   name: string;

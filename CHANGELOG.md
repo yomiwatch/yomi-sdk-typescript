@@ -6,6 +6,12 @@ empty [Unreleased].
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-12
+
+### New Features
+
+- **Related titles.** `tv.related(id)` and the `Related` type: a movie's collection and movies like it (`GET /api/v1/items/{id}/related`).
+
 ## [0.13.0] - 2026-12-12
 
 ### New Features

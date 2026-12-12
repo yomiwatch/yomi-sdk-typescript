@@ -228,6 +228,15 @@ describe("tv api", () => {
     expect(header(calls[0], "Authorization")).toBe("Bearer SES");
   });
 
+  it("loads related titles with the session token", async () => {
+    const api = createTvApi(BASE, tokens);
+    const body = { collection: { id: 4, name: "Dune", items: [] }, similar: [] };
+    respond = async () => new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+    await expect(api.related(7)).resolves.toEqual(body);
+    expect(calls[0].url).toBe(`${BASE}/api/v1/items/7/related`);
+    expect(header(calls[0], "Authorization")).toBe("Bearer SES");
+  });
+
   it("loads the screensaver titles with the session token", async () => {
     const api = createTvApi(BASE, tokens);
     const body = { items: [] };

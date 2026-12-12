@@ -3,6 +3,15 @@
 import type { AudioTrack, Decision, SubtitleTrack } from "../api/types";
 import type { I18n } from "../i18n/translate";
 
+/** A playback time as 1:02:03 or 38:12. */
+export function formatTime(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = String(s % 60).padStart(2, "0");
+  return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
+}
+
 type DisplayNamesCtor = new (l: string[], o: { type: "language" }) => { of(code: string): string | undefined };
 
 const CODECS: Record<string, string> = {

@@ -44,3 +44,15 @@ describe("player settings", () => {
     expect(readPlayerSettings(s).autoplay).toBe(true);
   });
 });
+
+describe("savePlayerSetting types", () => {
+  it("only takes a value that fits the key", () => {
+    const store = memory();
+    // @ts-expect-error a boolean is not a subtitle size
+    savePlayerSetting(store, "subtitleSize", true);
+    // @ts-expect-error autoplay is a boolean
+    savePlayerSetting(store, "autoplay", "x");
+    savePlayerSetting(store, "autoplay", false);
+    expect(store.get("autoplay")).toBe("off");
+  });
+});

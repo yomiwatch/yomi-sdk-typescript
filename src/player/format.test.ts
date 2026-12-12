@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Decision } from "../api/types";
 import type { Lang } from "../i18n/translate";
-import { createPlayerFormat } from "./format";
+import { createPlayerFormat, formatTime } from "./format";
 
 /** A fake i18n: t returns the key, with its params appended. */
 function fake(lang: Lang = "en") {
@@ -73,5 +73,15 @@ describe("createPlayerFormat", () => {
     expect(f.speedLabel(1.25)).toBe("1.25×");
     expect(createPlayerFormat(fake("nl")).speedLabel(1.25)).toBe("1,25×");
     expect(createPlayerFormat(fake("nl")).speedLabel(0.75)).toBe("0,75×");
+  });
+});
+
+describe("formatTime", () => {
+  it("formats playback times", () => {
+    expect(formatTime(0)).toBe("0:00");
+    expect(formatTime(5)).toBe("0:05");
+    expect(formatTime(61.9)).toBe("1:01");
+    expect(formatTime(3723)).toBe("1:02:03");
+    expect(formatTime(-3)).toBe("0:00");
   });
 });

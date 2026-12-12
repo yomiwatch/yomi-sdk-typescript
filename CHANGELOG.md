@@ -6,6 +6,16 @@ empty [Unreleased].
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-12
+
+### New Features
+
+- **formatTime.** `formatTime` in `player/format` shows a playback time as 1:02:03 or 38:12.
+
+### Changes & Improvements
+
+- **Stricter player setting types.** `savePlayerSetting` only takes a value that fits its key (`PlayerSettingValues`); `SPEEDS` and `PLAYER_KEYS` are read-only.
+
 ## [0.12.0] - 2026-12-12
 
 ### New Features

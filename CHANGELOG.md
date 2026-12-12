@@ -6,6 +6,10 @@ empty [Unreleased].
 
 ## [Unreleased]
 
+### New Features
+
+- **Autoplay countdown.** `createCountdown` in `player/countdown`: a countdown that pauses and resumes where it was, with its progress, for the Next-episode autoplay.
+
 ## [0.10.0] - 2026-12-11
 
 ### New Features

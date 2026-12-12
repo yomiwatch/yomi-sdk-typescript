@@ -32,19 +32,22 @@ export function createCountdown(opts: {
   let startedAt = 0; // when the current run began
   let handle: unknown;
   let isRunning = false;
+  let done = false;
 
   const elapsed = () => Math.min(durationMs, elapsedMs + (isRunning ? now() - startedAt : 0));
 
   function finish() {
     handle = undefined;
     isRunning = false;
+    done = true;
     elapsedMs = durationMs;
     onDone();
   }
 
   return {
     run() {
-      if (isRunning || elapsedMs >= durationMs) return;
+      if (isRunning || done) return;
+      if (elapsedMs >= durationMs) return finish(); // time ran out while paused, or no duration
       isRunning = true;
       startedAt = now();
       handle = setTimer(finish, durationMs - elapsedMs);
@@ -60,6 +63,7 @@ export function createCountdown(opts: {
       if (handle !== undefined) clearTimer(handle);
       handle = undefined;
       isRunning = false;
+      done = false;
       elapsedMs = 0;
     },
     progress: () => (durationMs <= 0 ? 1 : elapsed() / durationMs),

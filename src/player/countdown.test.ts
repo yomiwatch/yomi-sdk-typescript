@@ -14,6 +14,10 @@ function fake() {
       return id;
     },
     clearTimer: (h: unknown) => void timers.delete(h as number),
+    /** Moves the clock without running timers: a timer that fires late. */
+    jump(ms: number) {
+      t += ms;
+    },
     advance(ms: number) {
       const end = t + ms;
       for (;;) {
@@ -128,5 +132,27 @@ describe("createCountdown", () => {
     c.run();
     f.advance(7500);
     expect(c.remainingMs()).toBe(0);
+  });
+
+  it("pause after the time ran out but before the late timer still finishes on run", () => {
+    const { f, onDone, c } = setup();
+    c.run();
+    f.jump(10_500);
+    c.pause();
+    expect(onDone).not.toHaveBeenCalled();
+    c.run();
+    expect(onDone).toHaveBeenCalledTimes(1);
+    f.advance(60_000);
+    c.run();
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it("a zero duration fires onDone once on run", () => {
+    const { f, onDone, c } = setup(0);
+    c.run();
+    c.run();
+    f.advance(1000);
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(c.progress()).toBe(1);
   });
 });

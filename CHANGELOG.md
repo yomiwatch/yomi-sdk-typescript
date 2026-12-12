@@ -6,6 +6,12 @@ empty [Unreleased].
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-12
+
+### Bug Fixes
+
+- **Fixed the autoplay countdown never finishing.** A countdown paused just after its time ran out (or with no duration) now calls onDone when it runs again.
+
 ## [0.11.0] - 2026-12-12
 
 ### New Features

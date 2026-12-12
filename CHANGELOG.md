@@ -6,6 +6,12 @@ empty [Unreleased].
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-12
+
+### New Features
+
+- **Player labels and settings.** `createPlayerFormat` in `player/format` (track names, detail lines, playback info, speed) and `player/settings` (subtitle size and background, speeds, autoplay countdown, stored player settings), shared by the TV and web apps.
+
 ## [0.11.1] - 2026-12-12
 
 ### Bug Fixes

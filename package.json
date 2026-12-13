@@ -26,7 +26,7 @@
   },
   "devDependencies": {
     "@types/node": "24.19.2",
-    "hls.js": "1.7.4",
+    "hls.js": "1.7.5",
     "jsdom": "31.0.1",
     "solid-js": "1.9.20",
     "typescript": "7.0.2",

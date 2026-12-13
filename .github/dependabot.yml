@@ -12,3 +12,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # The types follow the Node the SDK supports (engines: >=24), not the newest.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # The apps use Solid 1 (peerDependencies); Solid 2 is a migration of its own.
+      - dependency-name: "solid-js"
+        update-types: ["version-update:semver-major"]

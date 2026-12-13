@@ -67,8 +67,13 @@ export interface PlaybackDeps {
 export interface Playback {
   /** Reactive (a Solid signal). */
   state(): PlaybackState;
-  /** Loads the item and starts playing at `startSeconds`; the server picks the tracks. */
-  start(itemId: number, startSeconds: number): Promise<void>;
+  /**
+   * Loads the item and starts playing at `startSeconds`; the server picks the tracks.
+   * A start inside a certain recap moves to its end, unless `skipRecap` is false
+   * (default true): then the position is kept and startSkip() is null. Use false
+   * to resume after a failure in a recap the viewer went back to.
+   */
+  start(itemId: number, startSeconds: number, opts?: { skipRecap?: boolean }): Promise<void>;
   seekTo(titleSeconds: number): Promise<void>;
   togglePause(): void;
   /** Restarts with these tracks; null subtitle = off (sent as -1). Saving the choice (api.trackChoice) is the caller's job. */
@@ -365,7 +370,7 @@ export function createPlayback(deps: PlaybackDeps): Playback {
     duration,
     startSkip: () => skippedAtStart,
 
-    async start(id, startSeconds) {
+    async start(id, startSeconds, opts) {
       const my = ++gen;
       detach();
       const old = session;
@@ -393,7 +398,7 @@ export function createPlayback(deps: PlaybackDeps): Playback {
       durationS = d.durationS ?? 0;
       target = clamp(target);
       // Start right after a certain recap instead of playing into it and seeking.
-      const recap = recapAt(d.segments, target, duration());
+      const recap = opts?.skipRecap === false ? null : recapAt(d.segments, target, duration());
       if (recap) {
         target = clamp(recap.endS ?? duration());
         skippedAtStart = recap;

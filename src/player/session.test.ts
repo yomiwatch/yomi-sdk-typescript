@@ -212,6 +212,15 @@ describe("session: start after a certain recap", () => {
     expect(pb.startSkip()).toEqual(recap);
   });
 
+  it("keeps the position inside a recap with skipRecap false", async () => {
+    const s = setup([], { detail: withRecap });
+    await s.pb.start(42, 40, { skipRecap: false });
+    s.engine.emit("playing");
+    await flush();
+    expect(s.api.log).toContain("play 40");
+    expect(s.pb.startSkip()).toBeNull();
+  });
+
   it("leaves a start past the recap alone", async () => {
     const { pb, api } = await started([], 600, { detail: withRecap });
     expect(api.log).toContain("play 600");

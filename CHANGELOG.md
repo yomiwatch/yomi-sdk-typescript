@@ -6,6 +6,12 @@ empty [Unreleased].
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-13
+
+### New Features
+
+- **Start without skipping the recap.** `start(id, at, { skipRecap: false })` keeps the position, for resuming after a failure in a recap the viewer went back to.
+
 ## [0.15.0] - 2026-12-13
 
 ### New Features

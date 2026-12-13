@@ -195,6 +195,54 @@ const progressCalls = (api: ReturnType<typeof fakeApi>) => api.log.filter((l) =>
 
 // ---------- tests ----------
 
+describe("session: start after a certain recap", () => {
+  const recap = { kind: "recap" as const, startS: 0, endS: 95, auto: true };
+  const withRecap = detail({ segments: [{ kind: "intro", startS: 120, endS: 180, auto: false }, recap] });
+
+  it("opens the session at the end of a recap the start falls in", async () => {
+    const { pb, api } = await started([], 0, { detail: withRecap });
+    expect(api.log).toContain("play 95");
+    expect(pb.startSkip()).toEqual(recap);
+    expect(pb.position()).toBe(95);
+  });
+
+  it("resumes in the middle of a recap at its end", async () => {
+    const { pb, api } = await started([], 40, { detail: withRecap });
+    expect(api.log).toContain("play 95");
+    expect(pb.startSkip()).toEqual(recap);
+  });
+
+  it("leaves a start past the recap alone", async () => {
+    const { pb, api } = await started([], 600, { detail: withRecap });
+    expect(api.log).toContain("play 600");
+    expect(pb.startSkip()).toBeNull();
+  });
+
+  it("leaves an uncertain recap alone", async () => {
+    const d = detail({ segments: [{ ...recap, auto: false }] });
+    const { pb, api } = await started([], 0, { detail: d });
+    expect(api.log).toContain("play 0");
+    expect(pb.startSkip()).toBeNull();
+  });
+
+  it("opens at the end of the file for a recap without an end", async () => {
+    const d = detail({ segments: [{ ...recap, startS: 5000, endS: null }] });
+    const { api } = await started([], 5100, { detail: d });
+    expect(api.log).toContain("play 5400");
+  });
+
+  it("resets on the next start and never moves a seek into the recap", async () => {
+    const s = await started([], 0, { detail: withRecap });
+    // Back before the session start: a new session, at the asked time.
+    await s.pb.seekTo(10);
+    await flush();
+    expect(s.api.log.filter((l) => l.startsWith("play"))).toEqual(["play 95", "play 10"]);
+    expect(s.pb.startSkip()).toEqual(recap);
+    await s.pb.start(42, 600);
+    expect(s.pb.startSkip()).toBeNull();
+  });
+});
+
 describe("session: start and position", () => {
   it("is loading until the engine plays", async () => {
     const { pb, engine } = setup();

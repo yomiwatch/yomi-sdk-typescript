@@ -39,17 +39,35 @@ export function nextCard(
   return { showAt: credits.startS, countdownAt: credits.auto ? credits.startS : fallback };
 }
 
-/** Remembers what was skipped by itself this session: the seek target for a certain recap the position is in, once. */
+/** The certain recap (auto) the position is in; undefined when none. */
+export function recapAt(
+  segments: Segment[] | undefined,
+  posS: number,
+  durationS: number,
+): Segment | undefined {
+  return segments?.find((s) => s.kind === "recap" && s.auto && inside(s, posS, durationS));
+}
+
+/**
+ * Remembers what was skipped by itself this session: check gives the seek
+ * target for a certain recap the position is in, once. mark records a recap
+ * as already skipped (playback started after it), so check leaves it alone
+ * and going back into it plays it.
+ */
 export function createAutoSkip(): {
   check(segments: Segment[] | undefined, posS: number, durationS: number): number | undefined;
+  mark(s: Segment): void;
 } {
   const done = new Set<number>();
   return {
     check(segments, posS, durationS) {
-      const s = segments?.find((x) => x.kind === "recap" && x.auto && inside(x, posS, durationS));
+      const s = recapAt(segments, posS, durationS);
       if (!s || done.has(s.startS)) return undefined;
       done.add(s.startS);
       return endOf(s, durationS);
+    },
+    mark(s) {
+      done.add(s.startS);
     },
   };
 }

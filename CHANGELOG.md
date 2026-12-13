@@ -6,6 +6,12 @@ empty [Unreleased].
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-13
+
+### New Features
+
+- **Start after a recap.** `start()` opens a session right after a certain recap the start position falls in (`startSkip()` tells which); `recapAt` and `createAutoSkip().mark` in `player/segments`.
+
 ## [0.14.0] - 2026-12-12
 
 ### New Features

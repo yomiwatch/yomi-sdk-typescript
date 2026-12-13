@@ -5,9 +5,10 @@
 import { createSignal } from "solid-js";
 import { ApiError, NetworkError } from "../api/errors";
 import type { TvApi } from "../api/tv";
-import type { Decision, Detail, PlayRequest, PlayResponse } from "../api/types";
+import type { Decision, Detail, PlayRequest, PlayResponse, Segment } from "../api/types";
 import { storage, type KeyValueStore } from "../storage";
 import { createRecovery, LONG_STALL_MS, type Recovery, type Stage } from "./recovery";
+import { recapAt } from "./segments";
 import { rememberBandwidth, rememberedBandwidth } from "./throughput";
 import { seekPlan, titleTime } from "./timeline";
 
@@ -77,6 +78,11 @@ export interface Playback {
   duration(): number;
   /** Reactive (a Solid signal). */
   decision(): Decision | null;
+  /**
+   * The certain recap start() skipped: the start position fell inside it, so
+   * the session opened at its end. null when the last start skipped nothing.
+   */
+  startSkip(): Segment | null;
   /** Saves progress, stops the server session and destroys the engine. The playback is done after this. */
   stop(): Promise<void>;
 }
@@ -124,6 +130,8 @@ export function createPlayback(deps: PlaybackDeps): Playback {
   let opened = false;
   let sessionStart = 0;
   let durationS = 0;
+  // The certain recap the last start() opened after.
+  let skippedAtStart: Segment | null = null;
   // The position while no stream is attached (loading, retrying, failed).
   let target = 0;
   let cancelTimer: (() => void) | null = null;
@@ -355,6 +363,7 @@ export function createPlayback(deps: PlaybackDeps): Playback {
     decision,
     position,
     duration,
+    startSkip: () => skippedAtStart,
 
     async start(id, startSeconds) {
       const my = ++gen;
@@ -363,6 +372,7 @@ export function createPlayback(deps: PlaybackDeps): Playback {
       session = null;
       itemId = id;
       opened = false;
+      skippedAtStart = null;
       target = Math.max(0, startSeconds);
       setState({ kind: "loading" });
       setDecision(null);
@@ -382,6 +392,12 @@ export function createPlayback(deps: PlaybackDeps): Playback {
       detail = d;
       durationS = d.durationS ?? 0;
       target = clamp(target);
+      // Start right after a certain recap instead of playing into it and seeking.
+      const recap = recapAt(d.segments, target, duration());
+      if (recap) {
+        target = clamp(recap.endS ?? duration());
+        skippedAtStart = recap;
+      }
       audioIndex = undefined;
       subtitleIndex = undefined;
       recovery = makeRecovery(report);

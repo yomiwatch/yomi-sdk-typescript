@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Segment } from "../api/types";
-import { createAutoSkip, nextCard, skippable } from "./segments";
+import { createAutoSkip, nextCard, recapAt, skippable } from "./segments";
 
 const intro: Segment = { kind: "intro", startS: 0, endS: 60, auto: false };
 
@@ -58,5 +58,38 @@ describe("createAutoSkip", () => {
   });
   it("leaves an intro", () => {
     expect(createAutoSkip().check([{ ...intro, auto: true }], 5, 1000)).toBeUndefined();
+  });
+  it("leaves a recap that was marked as skipped", () => {
+    const a = createAutoSkip();
+    a.mark(recap);
+    expect(a.check([recap], 0, 1000)).toBeUndefined();
+    expect(a.check([recap], 5, 1000)).toBeUndefined();
+  });
+  it("still skips another recap after marking one", () => {
+    const a = createAutoSkip();
+    const second: Segment = { kind: "recap", startS: 300, endS: 360, auto: true };
+    a.mark(recap);
+    expect(a.check([recap, second], 310, 1000)).toBe(360);
+  });
+});
+
+describe("recapAt", () => {
+  const recap: Segment = { kind: "recap", startS: 10, endS: 90, auto: true };
+  it("returns the certain recap the position is in", () => {
+    expect(recapAt([intro, recap], 10, 1000)).toBe(recap);
+    expect(recapAt([recap], 50, 1000)).toBe(recap);
+  });
+  it("leaves positions before it, after it and in its last second", () => {
+    expect(recapAt([recap], 5, 1000)).toBeUndefined();
+    expect(recapAt([recap], 89.5, 1000)).toBeUndefined();
+    expect(recapAt([recap], 120, 1000)).toBeUndefined();
+  });
+  it("leaves an uncertain recap, an intro and an absent list", () => {
+    expect(recapAt([{ ...recap, auto: false }], 50, 1000)).toBeUndefined();
+    expect(recapAt([{ ...intro, auto: true }], 5, 1000)).toBeUndefined();
+    expect(recapAt(undefined, 50, 1000)).toBeUndefined();
+  });
+  it("treats a null end as the end of the file", () => {
+    expect(recapAt([{ ...recap, endS: null }], 500, 1000)).toEqual({ ...recap, endS: null });
   });
 });

@@ -5,6 +5,12 @@ export function minutesLeft(p: Progress): number {
   return Math.max(0, Math.ceil((p.durationS - p.positionS) / 60));
 }
 
+/** How far into an item the viewer is, 0..1, for a progress bar: 0 unless it can be resumed (resumeAt). */
+export function progressFraction(p: Progress | undefined): number {
+  if (!p || resumeAt(p) === 0 || p.durationS <= 0) return 0;
+  return Math.min(1, p.positionS / p.durationS);
+}
+
 /** Title shown for an item: the series title for an episode, else its own title. */
 export function displayTitle(item: Item): string {
   return item.kind === "episode" ? item.seriesTitle || item.title : item.title;

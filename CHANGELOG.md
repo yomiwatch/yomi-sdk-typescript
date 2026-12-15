@@ -6,6 +6,12 @@ empty [Unreleased].
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-15
+
+### New Features
+
+- **progressFraction.** `progressFraction(progress)` in `api/items`: how far into a resumable item the viewer is (0..1), for the progress bar above the Continue watching button.
+
 ## [0.16.0] - 2026-12-13
 
 ### New Features

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backdropPath, displayTitle, hidesSpoilers, minutesLeft, resumeAt, spoilerHidden } from "./items";
+import { backdropPath, displayTitle, hidesSpoilers, minutesLeft, progressFraction, resumeAt, spoilerHidden } from "./items";
 import type { Item } from "./types";
 
 const item = (over: Partial<Item>): Item => ({
@@ -17,6 +17,14 @@ describe("items", () => {
     expect(resumeAt({ positionS: 30, durationS: 100, watched: false })).toBe(30);
     expect(resumeAt({ positionS: 30, durationS: 100, watched: true })).toBe(0);
     expect(resumeAt(undefined)).toBe(0);
+  });
+  it("progressFraction is how far in a resumable item is, else 0", () => {
+    expect(progressFraction({ positionS: 30, durationS: 120, watched: false })).toBe(0.25);
+    expect(progressFraction({ positionS: 130, durationS: 120, watched: false })).toBe(1);
+    expect(progressFraction({ positionS: 30, durationS: 120, watched: true })).toBe(0);
+    expect(progressFraction({ positionS: 0, durationS: 120, watched: false })).toBe(0);
+    expect(progressFraction({ positionS: 30, durationS: 0, watched: false })).toBe(0);
+    expect(progressFraction(undefined)).toBe(0);
   });
   it("minutesLeft rounds up", () => {
     expect(minutesLeft({ positionS: 0, durationS: 61, watched: false })).toBe(2);

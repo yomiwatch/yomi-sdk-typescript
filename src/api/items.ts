@@ -21,9 +21,18 @@ export function backdropPath(item: Item): string {
   return item.images.backdrop || (item.kind === "episode" ? item.images.still : "");
 }
 
-/** Playable position: a saved, unfinished position, else 0. */
+/** From this fraction of the duration on an item counts as watched (the server's rule). */
+const WATCHED_FRACTION = 0.9;
+
+/**
+ * Playable position: a saved, unfinished position, else 0. Also for an item watched before and
+ * started again (the server keeps a finished item's position at its end); a watched item's position
+ * from 90 % on counts as finished, as older servers left it there.
+ */
 export function resumeAt(p: Progress | undefined): number {
-  return p && !p.watched && p.positionS > 0 ? p.positionS : 0;
+  if (!p || p.positionS <= 0) return 0;
+  if (p.watched && p.positionS >= WATCHED_FRACTION * p.durationS) return 0;
+  return p.positionS;
 }
 
 /** The profile's "hide spoilers" setting; absent (an older server) means off. */

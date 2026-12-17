@@ -6,6 +6,12 @@ empty [Unreleased].
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-17
+
+### Changes & Improvements
+
+- **Watching again resumes.** `resumeAt` (and with it `progressFraction`) now also gives the position of a watched item that was started again, so it resumes where the viewer stopped; a finished item (position at the end, or from 90 % on) still starts at 0.
+
 ## [0.17.0] - 2026-12-15
 
 ### New Features

@@ -15,13 +15,20 @@ const item = (over: Partial<Item>): Item => ({
 describe("items", () => {
   it("resumeAt gives a saved unfinished position, else 0", () => {
     expect(resumeAt({ positionS: 30, durationS: 100, watched: false })).toBe(30);
-    expect(resumeAt({ positionS: 30, durationS: 100, watched: true })).toBe(0);
+    expect(resumeAt({ positionS: 0, durationS: 100, watched: false })).toBe(0);
     expect(resumeAt(undefined)).toBe(0);
+  });
+  it("resumeAt resumes a watched item started again, not a finished one", () => {
+    expect(resumeAt({ positionS: 30, durationS: 100, watched: true })).toBe(30);
+    expect(resumeAt({ positionS: 100, durationS: 100, watched: true })).toBe(0); // finished
+    expect(resumeAt({ positionS: 93, durationS: 100, watched: true })).toBe(0); // older server
+    expect(resumeAt({ positionS: 0, durationS: 0, watched: true })).toBe(0); // marked watched
   });
   it("progressFraction is how far in a resumable item is, else 0", () => {
     expect(progressFraction({ positionS: 30, durationS: 120, watched: false })).toBe(0.25);
     expect(progressFraction({ positionS: 130, durationS: 120, watched: false })).toBe(1);
-    expect(progressFraction({ positionS: 30, durationS: 120, watched: true })).toBe(0);
+    expect(progressFraction({ positionS: 30, durationS: 120, watched: true })).toBe(0.25);
+    expect(progressFraction({ positionS: 120, durationS: 120, watched: true })).toBe(0);
     expect(progressFraction({ positionS: 0, durationS: 120, watched: false })).toBe(0);
     expect(progressFraction({ positionS: 30, durationS: 0, watched: false })).toBe(0);
     expect(progressFraction(undefined)).toBe(0);
